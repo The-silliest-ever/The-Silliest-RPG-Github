@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://crh4mxshew3oj"]
+
+[ext_resource type="PackedScene" uid="uid://dnrs3b5hdsuk8" path="res://Skies/environment_manager.tscn" id="1_bnbc6"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yf5fn"]
+albedo_color = Color(0.41384116, 0.59005916, 0.35057953, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g4v7s"]
+material = SubResource("StandardMaterial3D_yf5fn")
+size = Vector3(234.91992, 1, 175.44922)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yf5fn"]
+size = Vector3(43, 1, 49)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d0u6y"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_57qmd"]
+
+[node name="Node3D" type="Node3D" unique_id=826366062]
+transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=2029974987]
+transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, -140.64297, 0, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=1514157641]
+transform = Transform3D(0.9999814, 0, 0, 0, 0.9999814, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("BoxMesh_g4v7s")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=967702239]
+transform = Transform3D(0.99998945, 0, 0, 0, 0.99998945, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("BoxShape3D_yf5fn")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1806290181]
+transform = Transform3D(0.9945219, 0.043762047, -0.09492705, 0, 0.9081429, 0.4186603, 0.10452876, -0.41636685, 0.90316796, -140.52444, 2.322556, 3.4016724)
+
+[node name="box" type="RigidBody3D" parent="." unique_id=2122470338]
+transform = Transform3D(0.9999993, 0, 0, 0, 0.9999993, 0, 0, 0, 1, -140.64293, 137.5921, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="box" unique_id=1983442169]
+transform = Transform3D(0.99999994, 0, 0, 0, 0.99999994, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("BoxMesh_d0u6y")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="box" unique_id=193528552]
+shape = SubResource("BoxShape3D_57qmd")
+
+[node name="EnvironmentManager" parent="." unique_id=527566784 instance=ExtResource("1_bnbc6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1269326, 0)

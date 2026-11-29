@@ -1,9 +1,5 @@
 extends Node3D
 
-## 3D turn-based battle controller.
-## Ports the stat-stage / status-effect / miss-dodge / healing system from the
-## original (now removed) 2D battle into the 3D scene.
-
 const RETURN_SCENE := "res://scene/3d/3dWorld.tscn"
 const MESSAGE_DELAY := 0.7
 const PLAYER_BASE_DODGE := 5.0
@@ -79,7 +75,7 @@ func _load_encountered_enemies() -> void:
 	})
 
 
-# ------------------------------------------------------------------ turn flow
+# ------------------------------------------------------------------ turns
 func _begin_player_turn() -> void:
 	if _check_victory():
 		return
@@ -207,7 +203,7 @@ func _enemy_attack(enemy: Dictionary) -> void:
 	battle_ui.update_status_icons(player_statuses, _primary_enemy_statuses())
 
 
-# ------------------------------------------------------------------ combat maths
+# ------------------------------------------------------------------ combat calc (calc is short for calculator btw)
 func _calculate_damage(
 	attacker_stats: Dictionary, defender_stats: Dictionary, attack: AttackResource, defender_defense: float
 ) -> int:
@@ -330,7 +326,7 @@ func _check_victory() -> bool:
 func _victory() -> void:
 	_busy = true
 	battle_ui.hide_attack_menu()
-	battle_ui.show_message("Victory!", Color(1.0, 0.85, 0.2))
+	battle_ui.show_message("You won!", Color(1.0, 0.85, 0.2))
 	var reward := 0
 	for enemy in enemies:
 		reward += int(enemy["resource"].XPReward)
@@ -338,7 +334,7 @@ func _victory() -> void:
 	if GameData.current_enemy_id != "" and not GameData.defeated_enemies.has(GameData.current_enemy_id):
 		GameData.defeated_enemies.append(GameData.current_enemy_id)
 	await _wait(1.5)
-	get_tree().change_scene_to_file(RETURN_SCENE)
+	SceneTransition.wipe_to_scene(RETURN_SCENE)
 
 
 func _defeat() -> void:

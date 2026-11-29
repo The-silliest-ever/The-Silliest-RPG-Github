@@ -25,6 +25,7 @@ func _ready() -> void:
 		rain_no_anim()
 	else:
 		stop_rain()
+		rain_particles.emitting = false
 	
 func _process(_delta: float) -> void:
 	# Keep GameData updated with current playback position

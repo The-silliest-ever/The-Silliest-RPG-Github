@@ -20,6 +20,8 @@ config/icon="res://icon.svg"
 GameData="*uid://d2pbqmy6rl8ol"
 GlobalCalls="*uid://dufofkop3sw3a"
 TextBox="*uid://qv0j0dlvlrhv"
+_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
+SceneTransition="*res://scripts/SceneTransition.gd"
 
 [display]
 
@@ -29,7 +31,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godotsteam/plugin.cfg")
+enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg", "res://addons/godotsteam/plugin.cfg")
 
 [global_group]
 

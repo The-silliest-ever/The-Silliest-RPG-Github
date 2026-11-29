@@ -9,6 +9,7 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 var seePlayer: bool = false
 var _warned_no_player: bool = false
+var _encounter_triggered: bool = false
 
 func _ready() -> void:
 	print("I am spawn - Slime")
@@ -64,7 +65,10 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 func _on_player_touch(body: Node3D):
+	if _encounter_triggered or SceneTransition.is_transitioning:
+		return
 	if body.is_in_group("Player"):
+		_encounter_triggered = true
 		print("grr im angry time to take it out on this nerd - Slime")
 		trigger_encounter()
 
@@ -72,7 +76,7 @@ func trigger_encounter():
 	GameData.current_enemy = enemy_resource
 	GameData.current_enemy_hp = enemy_resource.MaxHp
 	GameData.current_enemy_id = enemy_id
-	get_tree().call_deferred("change_scene_to_file", "res://scene/3d/3dBattle.tscn")
+	SceneTransition.transition_to_battle("res://scene/3d/3dBattle.tscn", self)
 
 func _on_notice_player(body: Node3D) -> void:
 	if body.is_in_group("Player"):
