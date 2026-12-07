@@ -46,6 +46,8 @@ func build_attack_menu(member: PartyMember) -> void:
 			continue
 		var button := Button.new()
 		button.text = attack.name
+		button.custom_minimum_size = Vector2(120, 100)
+		button.add_theme_font_size_override("font_size", 20)
 		button.pressed.connect(_on_attack_pressed.bind(attack))
 		attack_container.add_child(button)
 
