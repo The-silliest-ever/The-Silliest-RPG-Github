@@ -8,6 +8,9 @@ signal action_selected(attack_resource: AttackResource, target: Node3D)
 @onready var second_member_label: Label = $SecondParty
 @onready var turn_label: Label = %Turns
 @onready var attack_container: HBoxContainer = %AttackContainer
+@onready var second_attack_container: HBoxContainer = $"2ndPartyAttackContainer"
+@onready var second_health_bar: ProgressBar = %"2ndPartyHealth2"
+@onready var second_health_label: Label = $"2ndPartyHealth2/Healthshow"
 
 @onready var enemy_hp_bar_1: ProgressBar = $Enemy1hp
 @onready var enemy_hp_label_1: Label = $Enemy1hp/whoisyou
@@ -24,21 +27,34 @@ func _ready() -> void:
 	enemy_hp_bar_1.hide()
 	enemy_hp_bar_2.hide()
 	attack_container.hide()
+	second_attack_container.hide()
 	refresh_bars(false)
 
 
 # ------------------------------------------------------------------ setup
-func setup_battle(enemies_in_battle: Array, member: PartyMember) -> void:
+func setup_battle(enemies_in_battle: Array, member1: PartyMember, member2: PartyMember = null) -> void:
 	active_enemies = enemies_in_battle
-	member_label.text = member.name if member != null else "Empty"
-	var second: PartyMember = GameData.active_party[1] if GameData.active_party.size() > 1 else null
-	second_member_label.text = second.name if second != null else ""
-	build_attack_menu(member)
+	member_label.text = member1.name if member1 != null else "Empty"
+	build_attack_menu(member1, 0)
+
+	if member2 != null:
+		second_member_label.text = member2.name
+		second_member_label.show()
+		second_health_bar.show()
+		build_attack_menu(member2, 1)
+	else:
+		second_member_label.text = ""
+		second_member_label.hide()
+		second_health_bar.hide()
+		second_attack_container.hide()
+		_clear(second_attack_container.get_children())
+
 	refresh_bars(false)
 
 
-func build_attack_menu(member: PartyMember) -> void:
-	_clear(attack_container.get_children())
+func build_attack_menu(member: PartyMember, slot_index: int = 0) -> void:
+	var container := attack_container if slot_index == 0 else second_attack_container
+	_clear(container.get_children())
 	if member == null:
 		return
 	for attack in member.equipped_attacks:
@@ -46,16 +62,20 @@ func build_attack_menu(member: PartyMember) -> void:
 			continue
 		var button := Button.new()
 		button.text = attack.name
+		button.custom_minimum_size = Vector2(120, 100)
+		button.add_theme_font_size_override("font_size", 20)
 		button.pressed.connect(_on_attack_pressed.bind(attack))
-		attack_container.add_child(button)
+		container.add_child(button)
 
 
-func show_attack_menu() -> void:
-	attack_container.show()
+func show_attack_menu(slot_index: int = 0) -> void:
+	attack_container.visible = (slot_index == 0)
+	second_attack_container.visible = (slot_index == 1)
 
 
 func hide_attack_menu() -> void:
 	attack_container.hide()
+	second_attack_container.hide()
 
 
 # ------------------------------------------------------------------ messages
@@ -68,7 +88,8 @@ func show_message(text: String, color: Color = Color.WHITE) -> void:
 func refresh_bars(animate: bool = true) -> void:
 	_set_bar(%PlayerHealth, GameData.player_hp, GameData.player_maxHP, animate)
 	%HealthShow.text = "%d / %d" % [int(round(GameData.player_hp)), int(round(GameData.player_maxHP))]
-	_set_bar(%"2ndPartyHealth2", GameData.partymemembrHP, GameData.partmembrMaxHP, animate)
+	_set_bar(second_health_bar, GameData.partymemembrHP, GameData.partmembrMaxHP, animate)
+	second_health_label.text = "%d / %d" % [int(round(GameData.partymemembrHP)), int(round(GameData.partmembrMaxHP))]
 
 
 func update_enemy_hp(index: int, current_hp: int, max_hp: int, enemy_name: String, animate: bool = true) -> void:
@@ -133,7 +154,7 @@ func _apply_status_row(icons: Array, statuses: Array) -> void:
 # ------------------------------------------------------------------ targeting
 func _on_attack_pressed(attack: AttackResource) -> void:
 	pending_attack = attack
-	attack_container.hide()
+	hide_attack_menu()
 	_spawn_target_buttons()
 
 

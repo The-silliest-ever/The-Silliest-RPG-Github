@@ -80,6 +80,8 @@ func _ready():
 	btn_attack4.pressed.connect(_on_attack_slot_pressed.bind(3))
 	
 	unlocked_attacks_list.item_selected.connect(_on_new_attack_selected)
+	arrow_forward.pressed.connect(_on_arrow_forward_pressed)
+	arrow_backward.pressed.connect(_on_arrow_backward_pressed)
 	attack_selection_panel.visible = false
 	btn_switch2.pressed.connect(_on_switch_slot_pressed.bind(1))
 	GameData.party_updated.connect(refresh_party_menu)
@@ -181,6 +183,8 @@ func refresh_attack_menu() -> void:
 			attack_buttons[i].text = "Empty Slot"
 
 func _on_attack_slot_pressed(slot_index: int) -> void:
+	if current_member_index >= GameData.active_party.size() or GameData.active_party[current_member_index] == null:
+		return
 	slot_to_change = slot_index
 	unlocked_attacks_list.clear()
 	
@@ -287,8 +291,8 @@ func _on_reserve_member_selected(index: int) -> void:
 	# Assign to active party slot
 	GameData.active_party[party_slot_to_change] = selected_member
 
-	# Refresh UI & close popup
-	refresh_party_menu()
+	# Notify world & UI listeners and close popup
+	GameData.party_updated.emit()
 	party_selection_panel.visible = false
 	party_slot_to_change = -1
 

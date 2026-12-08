@@ -1,17 +1,20 @@
 extends Node3D
 
 const RETURN_SCENE := "res://scene/3d/3dWorld.tscn"
+const FLOPPA_BATTLE_SCENE: PackedScene = preload("res://scene/CharacterWorld/FloppaBatle.tscn")
 const MESSAGE_DELAY := 0.7
 const PLAYER_BASE_DODGE := 5.0
 const STAGE_LIMIT := 6
 
 @onready var battle_ui: BattleUI = $BattleUi
 @onready var spawn_points: Array[Marker3D] = [$spawn1, $spawn2]
+@onready var player2_spawn: Marker3D = $player2_spawn
 
 ## Each entry: { node, resource, name, hp, max_hp, stats, statuses }.
 var enemies: Array[Dictionary] = []
-var player_stats: Dictionary = {}
-var player_statuses: Array[Dictionary] = []
+## Each entry: { slot, resource, name, stats, statuses }.
+var party: Array[Dictionary] = []
+var _active_party_index: int = 0
 
 ## True while an action/animation is resolving so stray input is ignored.
 var _busy: bool = false
@@ -19,19 +22,51 @@ var _busy: bool = false
 
 func _ready() -> void:
 	battle_ui.action_selected.connect(_on_action_selected)
-	player_stats = _new_stat_dict()
+	_setup_party()
 	_load_encountered_enemies()
+	var member1 := _member_resource(0)
+	var member2 := _member_resource(1)
 	if enemies.is_empty():
-		battle_ui.setup_battle([], _current_member())
+		battle_ui.setup_battle([], member1, member2)
 		battle_ui.show_message("No enemy encountered. Your turn!")
 		return
-	battle_ui.setup_battle(_enemy_nodes(), _current_member())
-	_begin_player_turn()
+	battle_ui.setup_battle(_enemy_nodes(), member1, member2)
+	_begin_party_turn(0)
 
 
 # ------------------------------------------------------------------ setup
-func _current_member() -> PartyMember:
-	return GameData.active_party[0] if GameData.active_party.size() > 0 else null
+func _setup_party() -> void:
+	party.clear()
+	var member1: PartyMember = GameData.active_party[0] if GameData.active_party.size() > 0 else null
+	party.append({
+		"slot": 0,
+		"resource": member1,
+		"name": member1.name if member1 != null else "Player",
+		"stats": _new_stat_dict(),
+		"statuses": [],
+	})
+
+	var member2: PartyMember = GameData.active_party[1] if GameData.active_party.size() > 1 else null
+	if member2 != null:
+		if GameData.partymemembrHP <= 0:
+			GameData.partymemembrHP = GameData.partmembrMaxHP
+		party.append({
+			"slot": 1,
+			"resource": member2,
+			"name": member2.name,
+			"stats": _new_stat_dict(),
+			"statuses": [],
+		})
+		if member2.name == "Floppa":
+			var floppa_node := FLOPPA_BATTLE_SCENE.instantiate() as Node3D
+			add_child(floppa_node)
+			floppa_node.global_position = player2_spawn.global_position
+
+
+func _member_resource(slot_index: int) -> PartyMember:
+	if slot_index >= 0 and slot_index < GameData.active_party.size():
+		return GameData.active_party[slot_index]
+	return null
 
 
 func _enemy_nodes() -> Array:
@@ -76,18 +111,33 @@ func _load_encountered_enemies() -> void:
 
 
 # ------------------------------------------------------------------ turns
-func _begin_player_turn() -> void:
+func _begin_party_turn(start_index: int) -> void:
 	if _check_victory():
 		return
-	_tick_statuses(player_statuses, func(value: int): GameData.player_hp -= value)
-	_update_all_hp()
-	battle_ui.update_status_icons(player_statuses, _primary_enemy_statuses())
-	if GameData.player_hp <= 0:
+	for i in range(start_index, party.size()):
+		var member: Dictionary = party[i]
+		var slot: int = member["slot"]
+		if _get_member_hp(slot) <= 0:
+			continue
+		_tick_statuses(member["statuses"], func(value: int): _set_member_hp(slot, _get_member_hp(slot) - value))
+		_update_all_hp()
+		battle_ui.update_status_icons(party[0]["statuses"], _primary_enemy_statuses())
+		if _get_member_hp(slot) <= 0:
+			if _all_party_defeated():
+				_defeat()
+				return
+			continue
+		_active_party_index = i
+		var turn_text := "Your turn!" if slot == 0 else "%s's turn!" % member["name"]
+		battle_ui.show_message(turn_text)
+		_busy = false
+		battle_ui.show_attack_menu(slot)
+		return
+
+	if _all_party_defeated():
 		_defeat()
 		return
-	battle_ui.show_message("Your turn!")
-	_busy = false
-	battle_ui.show_attack_menu()
+	await _run_enemies_round()
 
 
 func _on_action_selected(attack: AttackResource, target: Node3D) -> void:
@@ -98,25 +148,36 @@ func _on_action_selected(attack: AttackResource, target: Node3D) -> void:
 		return
 	_busy = true
 	battle_ui.hide_attack_menu()
-	await _player_attack(attack, enemy_index)
+	await _party_member_attack(_active_party_index, attack, enemy_index)
 	if _check_victory():
 		return
+	if _has_living_party_from(_active_party_index + 1):
+		await _begin_party_turn(_active_party_index + 1)
+		return
+	await _run_enemies_round()
+
+
+func _run_enemies_round() -> void:
 	await _enemies_turn()
-	if GameData.player_hp <= 0:
+	if _all_party_defeated():
 		_defeat()
 		return
-	_begin_player_turn()
+	await _begin_party_turn(0)
 
 
 # ------------------------------------------------------------------ player
-func _player_attack(attack: AttackResource, enemy_index: int) -> void:
+func _party_member_attack(party_index: int, attack: AttackResource, enemy_index: int) -> void:
+	var member: Dictionary = party[party_index]
+	var slot: int = member["slot"]
+	var member_name: String = member["name"]
 	var enemy: Dictionary = enemies[enemy_index]
-	battle_ui.show_message("Player used %s!" % attack.name)
+
+	battle_ui.show_message("%s used %s!" % [member_name, attack.name])
 	await _wait(MESSAGE_DELAY)
 
 	if attack.heal_amount <= 0:
 		if _roll_miss(attack):
-			battle_ui.show_message("Your attack missed!", Color(0.6, 0.6, 0.6))
+			battle_ui.show_message("%s's attack missed!" % member_name, Color(0.6, 0.6, 0.6))
 			await _wait(MESSAGE_DELAY)
 			return
 		if _roll_dodge(enemy["resource"].dodge_chance, enemy["statuses"]):
@@ -125,20 +186,20 @@ func _player_attack(attack: AttackResource, enemy_index: int) -> void:
 			return
 
 	if attack.heal_amount > 0:
-		GameData.player_hp = mini(GameData.player_hp + attack.heal_amount, GameData.player_maxHP)
+		_set_member_hp(slot, _get_member_hp(slot) + attack.heal_amount)
 
 	if attack.damage > 0:
 		var damage := _calculate_damage(
-			player_stats, enemy["stats"], attack, _enemy_defense(enemy["resource"], attack)
+			member["stats"], enemy["stats"], attack, _enemy_defense(enemy["resource"], attack)
 		)
 		_damage_enemy(enemy_index, damage)
 
 	_apply_statuses(attack.target_statuses, enemy["statuses"])
-	_apply_statuses(attack.self_statuses, player_statuses)
-	_apply_stat_changes(attack, enemy["stats"], player_stats)
+	_apply_statuses(attack.self_statuses, member["statuses"])
+	_apply_stat_changes(attack, enemy["stats"], member["stats"])
 
 	_update_all_hp()
-	battle_ui.update_status_icons(player_statuses, _primary_enemy_statuses())
+	battle_ui.update_status_icons(party[0]["statuses"], _primary_enemy_statuses())
 
 	if enemy["hp"] <= 0:
 		await _defeat_enemy(enemy_index)
@@ -147,7 +208,7 @@ func _player_attack(attack: AttackResource, enemy_index: int) -> void:
 # ------------------------------------------------------------------ enemy
 func _enemies_turn() -> void:
 	for i in range(enemies.size()):
-		if GameData.player_hp <= 0:
+		if _all_party_defeated():
 			return
 		var enemy: Dictionary = enemies[i]
 		if enemy["hp"] <= 0:
@@ -155,16 +216,24 @@ func _enemies_turn() -> void:
 		# Damage-over-time statuses tick at the start of the enemy's turn.
 		_tick_statuses(enemy["statuses"], func(value: int): _damage_enemy(i, value))
 		_update_all_hp()
-		battle_ui.update_status_icons(player_statuses, _primary_enemy_statuses())
+		battle_ui.update_status_icons(party[0]["statuses"], _primary_enemy_statuses())
 		if enemy["hp"] <= 0:
 			await _defeat_enemy(i)
 			continue
 		await _enemy_attack(enemy)
-		if GameData.player_hp <= 0:
+		if _all_party_defeated():
 			return
 
 
 func _enemy_attack(enemy: Dictionary) -> void:
+	var living_indices := _living_party_indices()
+	if living_indices.is_empty():
+		return
+	var target_index: int = living_indices.pick_random()
+	var target_member: Dictionary = party[target_index]
+	var target_slot: int = target_member["slot"]
+	var target_name: String = target_member["name"]
+
 	var resource: EnemyResource = enemy["resource"]
 	var attack: AttackResource = null
 	if resource.attacks.size() > 0:
@@ -174,7 +243,7 @@ func _enemy_attack(enemy: Dictionary) -> void:
 	await _wait(MESSAGE_DELAY)
 
 	if attack == null:
-		GameData.player_hp = maxi(0, GameData.player_hp - 5)
+		_set_member_hp(target_slot, _get_member_hp(target_slot) - 5)
 		_update_all_hp()
 		return
 
@@ -183,8 +252,8 @@ func _enemy_attack(enemy: Dictionary) -> void:
 			battle_ui.show_message("%s's attack missed!" % enemy["name"], Color(0.6, 0.6, 0.6))
 			await _wait(MESSAGE_DELAY)
 			return
-		if _roll_dodge(PLAYER_BASE_DODGE, player_statuses):
-			battle_ui.show_message("Player dodged the attack!", Color(0.2, 0.8, 1.0))
+		if _roll_dodge(PLAYER_BASE_DODGE, target_member["statuses"]):
+			battle_ui.show_message("%s dodged the attack!" % target_name, Color(0.2, 0.8, 1.0))
 			await _wait(MESSAGE_DELAY)
 			return
 
@@ -192,15 +261,15 @@ func _enemy_attack(enemy: Dictionary) -> void:
 		enemy["hp"] = mini(enemy["max_hp"], enemy["hp"] + attack.heal_amount)
 
 	if attack.damage > 0:
-		var damage := _calculate_damage(enemy["stats"], player_stats, attack, GameData.defense)
-		GameData.player_hp = maxi(0, GameData.player_hp - damage)
+		var damage := _calculate_damage(enemy["stats"], target_member["stats"], attack, GameData.defense)
+		_set_member_hp(target_slot, _get_member_hp(target_slot) - damage)
 
-	_apply_statuses(attack.target_statuses, player_statuses)
+	_apply_statuses(attack.target_statuses, target_member["statuses"])
 	_apply_statuses(attack.self_statuses, enemy["statuses"])
-	_apply_stat_changes(attack, player_stats, enemy["stats"])
+	_apply_stat_changes(attack, target_member["stats"], enemy["stats"])
 
 	_update_all_hp()
-	battle_ui.update_status_icons(player_statuses, _primary_enemy_statuses())
+	battle_ui.update_status_icons(party[0]["statuses"], _primary_enemy_statuses())
 
 
 # ------------------------------------------------------------------ combat calc (calc is short for calculator btw)
@@ -279,6 +348,41 @@ func _tick_statuses(statuses: Array, on_damage: Callable) -> void:
 
 
 # ------------------------------------------------------------------ helpers
+func _get_member_hp(slot: int) -> int:
+	return GameData.player_hp if slot == 0 else GameData.partymemembrHP
+
+
+func _get_member_max_hp(slot: int) -> int:
+	return GameData.player_maxHP if slot == 0 else GameData.partmembrMaxHP
+
+
+func _set_member_hp(slot: int, value: int) -> void:
+	var clamped := clampi(value, 0, _get_member_max_hp(slot))
+	if slot == 0:
+		GameData.player_hp = clamped
+	else:
+		GameData.partymemembrHP = clamped
+
+
+func _living_party_indices() -> Array[int]:
+	var indices: Array[int] = []
+	for i in range(party.size()):
+		if _get_member_hp(party[i]["slot"]) > 0:
+			indices.append(i)
+	return indices
+
+
+func _has_living_party_from(start_index: int) -> bool:
+	for i in range(start_index, party.size()):
+		if _get_member_hp(party[i]["slot"]) > 0:
+			return true
+	return false
+
+
+func _all_party_defeated() -> bool:
+	return _living_party_indices().is_empty()
+
+
 func _damage_enemy(index: int, amount: int) -> void:
 	var enemy: Dictionary = enemies[index]
 	enemy["hp"] = maxi(0, enemy["hp"] - amount)

@@ -37,3 +37,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.44, 1.172, -0.904)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.651, 1.172, -0.904)
 
 [node name="EnvironmentManager" parent="." unique_id=527566784 instance=ExtResource("4_iq7ar")]
+
+[node name="player2_spawn" type="Marker3D" parent="." unique_id=1302632109]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 1.15, -1)
