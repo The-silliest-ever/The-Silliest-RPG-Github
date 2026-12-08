@@ -5,7 +5,7 @@ extends CanvasLayer
  #Easily copy-able transitions (Anything past the open parenthesis you should paste the scene u want to go to)
  #WIPE:  SceneTransition.wipe_to_scene(
  #SPOTLIGHT: SceneTransition.spotlight_to_scene(
- #Fade: SceneTransition.fade_to_scene("SCENE", 0.5, 0.5)   (custom peramiters)
+ #FADE: SceneTransition.fade_to_scene("SCENE", 0.5, 0.5)   (custom peramiters)
 
 
 

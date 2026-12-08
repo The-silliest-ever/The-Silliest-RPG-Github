@@ -52,6 +52,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_wnq2a")
 script = ExtResource("1_qm0pj")
 
 [node name="PlayerHealth" type="ProgressBar" parent="." unique_id=692836363]
