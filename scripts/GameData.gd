@@ -7,29 +7,29 @@ signal party_updated
 signal toggle_freecam
 
 #enemy stuff
-@export var current_enemy_id = ""
-@export var defeated_enemies = []
+@export var current_enemy_id: String = ""
+@export var defeated_enemies: Array[String] = []
 var current_enemy: EnemyResource
 var current_enemy_hp: int
 
 #player stuff
-@export var player_hp = 30 
-var player_maxHP = 30
-@export var strength = 5
-@export var defense = 1
-@export var sillyTokens = 0
+@export var player_hp: int = 30 
+var player_maxHP: int = 30
+@export var strength: int = 5
+@export var defense: int = 1
+@export var sillyTokens: int = 0
 
-@export var partymemembrHP = 30
-@export var partmembrMaxHP = 30
+@export var partymemembrHP: int = 30
+@export var partmembrMaxHP: int = 30
 
 var playerPos: Vector2 = Vector2.ZERO
 
 var inventory: Array[Item] = []
 
 #Leveling stuff
-@export var level = 1
-@export var experience = 0
-var MaxXP = 0
+@export var level: int = 1
+@export var experience: int = 0
+var MaxXP: int = 0
 
 #TIME
 var day_cycle_time: float = 0.0

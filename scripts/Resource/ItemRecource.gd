@@ -27,10 +27,10 @@ func use_item() -> void:
 		
 	if heal_percentage > 0.0:
 		# Calculate the heal based on GameData stats
-		var heal_amount = GameData.player_maxHP * (heal_percentage / 100.0)
+		var heal_amount = roundi(GameData.player_maxHP * (heal_percentage / 100.0))
 		
 		# Add it to the current HP and clamp it so it doesn't go over max
 		GameData.player_hp += heal_amount
-		GameData.player_hp = clamp(GameData.player_hp, 0.0, GameData.player_maxHP)
+		GameData.player_hp = clampi(GameData.player_hp, 0, GameData.player_maxHP)
 		
 		print("Healed for ", heal_amount, ". Current HP is now: ", GameData.player_hp)

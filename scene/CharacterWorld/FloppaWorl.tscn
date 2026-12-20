@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bard5m1qbmkkr"]
 
-[ext_resource type="Script" path="res://scene/CharacterWorld/floppa_world.gd" id="1_xc2gp"]
+[ext_resource type="Script" uid="uid://bmfdwjbfpvi3f" path="res://scene/CharacterWorld/floppa_world.gd" id="1_xc2gp"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_g4v7s"]
 
@@ -11,7 +11,9 @@ collision_layer = 0
 script = ExtResource("1_xc2gp")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=736923117]
+transform = Transform3D(0.5451058, 0, 0, 0, 0.5451058, 0, 0, 0, 0.5451058, 0, 0, 0)
 mesh = SubResource("BoxMesh_g4v7s")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1279343140]
+transform = Transform3D(0.5451058, 0, 0, 0, 0.5451058, 0, 0, 0, 0.5451058, 0, 0, 0)
 shape = SubResource("BoxShape3D_g4v7s")

@@ -164,6 +164,18 @@ func _run_enemies_round() -> void:
 		return
 	await _begin_party_turn(0)
 
+func _get_evasion_message(
+	attack: AttackResource,
+	attacker_name: String,
+	defender_name: String,
+	base_dodge: float,
+	defender_statuses: Array
+) -> String:
+	if _roll_miss(attack):
+		return "%s attack missed!" %attacker_name
+	if _roll_dodge(base_dodge, defender_statuses):
+		return "% dodged the attack!" %defender_name 
+	return ""
 
 # ------------------------------------------------------------------ player
 func _party_member_attack(party_index: int, attack: AttackResource, enemy_index: int) -> void:
@@ -176,12 +188,9 @@ func _party_member_attack(party_index: int, attack: AttackResource, enemy_index:
 	await _wait(MESSAGE_DELAY)
 
 	if attack.heal_amount <= 0:
-		if _roll_miss(attack):
-			battle_ui.show_message("%s's attack missed!" % member_name, Color(0.6, 0.6, 0.6))
-			await _wait(MESSAGE_DELAY)
-			return
-		if _roll_dodge(enemy["resource"].dodge_chance, enemy["statuses"]):
-			battle_ui.show_message("%s dodged the attack!" % enemy["name"], Color(1.0, 0.8, 0.2))
+		var evasion_msg := _get_evasion_message(attack, member_name, enemy["name"], enemy["resource"].dodge_chance, enemy["statuses"])
+		if evasion_msg != "":
+			battle_ui.show_message(evasion_msg)
 			await _wait(MESSAGE_DELAY)
 			return
 
@@ -190,7 +199,7 @@ func _party_member_attack(party_index: int, attack: AttackResource, enemy_index:
 
 	if attack.damage > 0:
 		var damage := _calculate_damage(
-			member["stats"], enemy["stats"], attack, _enemy_defense(enemy["resource"], attack)
+			member["stats"], enemy["stats"], attack, _enemy_defense(enemy["resource"], attack), GameData.strength,
 		)
 		_damage_enemy(enemy_index, damage)
 
@@ -248,12 +257,9 @@ func _enemy_attack(enemy: Dictionary) -> void:
 		return
 
 	if attack.heal_amount <= 0:
-		if _roll_miss(attack):
-			battle_ui.show_message("%s's attack missed!" % enemy["name"], Color(0.6, 0.6, 0.6))
-			await _wait(MESSAGE_DELAY)
-			return
-		if _roll_dodge(PLAYER_BASE_DODGE, target_member["statuses"]):
-			battle_ui.show_message("%s dodged the attack!" % target_name, Color(0.2, 0.8, 1.0))
+		var evasion_msg := _get_evasion_message(attack, enemy["name"], target_name, PLAYER_BASE_DODGE, target_member["statuses"])
+		if evasion_msg != "":
+			battle_ui.show_message(evasion_msg)
 			await _wait(MESSAGE_DELAY)
 			return
 
@@ -261,7 +267,7 @@ func _enemy_attack(enemy: Dictionary) -> void:
 		enemy["hp"] = mini(enemy["max_hp"], enemy["hp"] + attack.heal_amount)
 
 	if attack.damage > 0:
-		var damage := _calculate_damage(enemy["stats"], target_member["stats"], attack, GameData.defense)
+		var damage := _calculate_damage(enemy["stats"], target_member["stats"], attack, GameData.defense, _enemy_attack_stat(resource, attack))
 		_set_member_hp(target_slot, _get_member_hp(target_slot) - damage)
 
 	_apply_statuses(attack.target_statuses, target_member["statuses"])
@@ -274,11 +280,11 @@ func _enemy_attack(enemy: Dictionary) -> void:
 
 # ------------------------------------------------------------------ combat calc (calc is short for calculator btw)
 func _calculate_damage(
-	attacker_stats: Dictionary, defender_stats: Dictionary, attack: AttackResource, defender_defense: float
+	attacker_stats: Dictionary, defender_stats: Dictionary, attack: AttackResource, defender_defense: float, attacker_power: float = 0.0
 ) -> int:
 	var attack_mod := _stat_multiplier(attacker_stats[StatModifier.StatType.ATTACK])
 	var defense_mod := _stat_multiplier(defender_stats[StatModifier.StatType.DEFENSE])
-	var effective_damage := int(attack.damage * attack_mod)
+	var effective_damage := int((attack.damage +attacker_power * 0.2) * attack_mod)
 	var effective_defense := int(defender_defense * defense_mod)
 	return maxi(1, effective_damage - int(effective_defense * 0.1))
 
@@ -288,6 +294,10 @@ func _enemy_defense(resource: EnemyResource, attack: AttackResource) -> float:
 		return resource.Special_Defense_stat
 	return resource.Defense_stat
 
+func _enemy_attack_stat(resource: EnemyResource, attack: AttackResource) -> float:
+	if attack.type == AttackResource.AttackCategory.SPECIAL:
+		return resource.Special_stat
+	return resource.Physical_stat
 
 func _stat_multiplier(stage: int) -> float:
 	if stage > 0:
@@ -430,13 +440,16 @@ func _check_victory() -> bool:
 func _victory() -> void:
 	_busy = true
 	battle_ui.hide_attack_menu()
-	battle_ui.show_message("You won!", Color(1.0, 0.85, 0.2))
 	var reward := 0
+	var money_reward: int = 0
 	for enemy in enemies:
 		reward += int(enemy["resource"].XPReward)
+		money_reward += int(enemy["resource"].MoneyReward)
 	GameData.gain_XP(reward)
+	GameData.sillyTokens += money_reward
 	if GameData.current_enemy_id != "" and not GameData.defeated_enemies.has(GameData.current_enemy_id):
 		GameData.defeated_enemies.append(GameData.current_enemy_id)
+	battle_ui.show_message("You won!\n +%d XP, +%d Silly Tokens" % [reward, money_reward], Color(0.84, 0.675, 0.09, 1.0))
 	await _wait(1.5)
 	SceneTransition.wipe_to_scene(RETURN_SCENE)
 
