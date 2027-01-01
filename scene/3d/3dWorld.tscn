@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://yer8gg7s0tbo" path="res://scene/3d/Item.tscn" id="6_qeney"]
 [ext_resource type="Resource" uid="uid://cavijgehungru" path="res://ItemResource/Apple.tres" id="7_a5v6e"]
 [ext_resource type="PackedScene" uid="uid://f4gi7d4bcu2b" path="res://scene/Enemies world/slime_spawner.tscn" id="8_a5v6e"]
-[ext_resource type="PackedScene" uid="uid://f32sav3ouoaw" path="res://scene/CharacterWorld/Walker.glb" id="9_81s73"]
+[ext_resource type="PackedScene" uid="uid://dag062e1p13cg" path="res://scene/CharacterWorld/WalkerTest.tscn" id="9_81s73"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_g4v7s"]
 size = Vector3(22.648438, 1, 23.416992)
@@ -66,5 +66,5 @@ item_resource = ExtResource("7_a5v6e")
 [node name="Node3D" parent="." unique_id=406700908 instance=ExtResource("8_a5v6e")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4380188, 2.6822255, -14.08551)
 
-[node name="Walker" parent="." unique_id=115634301 instance=ExtResource("9_81s73")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7316456, 4.163403, 6.5936203)
+[node name="Walker" parent="." unique_id=2124913285 instance=ExtResource("9_81s73")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.8497545, -1.4289503, 1.3897676, 0.6841469)

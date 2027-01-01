@@ -6,10 +6,10 @@ func _ready() -> void:
 	# Listen for item pickup
 	GameData.item_picked_up.connect(_on_item_picked_up)
 
-func _on_item_picked_up(item: Item) -> void:
+func _on_item_picked_up(item: Item, amount: int = 1) -> void:
 	# 1. Create the Label
 	var label = Label.new()
-	label.text = "+ 1 " + item.Name 
+	label.text = "+ %d %s " %[amount, item.Name]
 	label.add_theme_font_size_override("font_size", 24)
 	
 	# 2. Add it to the VBoxContainer

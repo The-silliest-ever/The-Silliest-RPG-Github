@@ -4,7 +4,9 @@ signal choice_selected(index: int)
 
 @onready var text_label: RichTextLabel = $MarginContainer/Box/text
 @onready var icon_rect: TextureRect = $MarginContainer/Box/Icon
-@onready var options: Array[Button] = [%Option1, %Option2, %Option3]
+const option_font: FontFile = preload("res://fonts/PixelForge.otf")
+
+@onready var option_container: VBoxContainer = $MarginContainer/Box/VBoxContainer
 
 var tween: Tween
 var current_choices: Array[String] = [] # Declared here to store choices globally
@@ -14,20 +16,14 @@ var current_choices: Array[String] = [] # Declared here to store choices globall
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	
-	for i in range(options.size()):
-		var callable = _on_option_pressed.bind(i)
-		if not options[i].pressed.is_connected(callable):
-			options[i].pressed.connect(callable)
-	
 	hide()
 
 func display_dialogue(dialogue_text: String, speaker_icon: Texture2D = null, choices: Array[String] = []) -> void:
 	get_tree().paused = true
 	current_choices = choices # Save choices for _show_choices()
 	
-	# Reset choices
-	for opt in options:
-		opt.hide()
+	for child in option_container.get_children():
+		child.queue_free()
 
 	if speaker_icon:
 		icon_rect.texture = speaker_icon
@@ -44,8 +40,9 @@ func display_dialogue(dialogue_text: String, speaker_icon: Texture2D = null, cho
 		tween.kill()
 		
 	tween = create_tween()
-	var duration = dialogue_text.length() * seconds_per_character
-	tween.tween_property(text_label, "visible_characters", dialogue_text.length(), duration)
+	var total_chars: int = text_label.get_total_character_count()
+	var duration: float = total_chars * seconds_per_character
+	tween.tween_property(text_label, "visible_characters", total_chars, duration)
 	
 	await tween.finished
 	_show_choices()
@@ -55,15 +52,18 @@ func _input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_accept"):
 		if tween and tween.is_running():
 			tween.kill()
-			text_label.visible_characters = text_label.text.length()
+			text_label.visible_characters = -1
 			_show_choices()
 
 func _show_choices() -> void:
-	for i in range(options.size()):
-		if i < current_choices.size():
-			options[i].text = current_choices[i]
-			options[i].show()
-			options[i].disabled = false
+	for i in range(current_choices.size()):
+		var btn := Button.new()
+		btn.text = current_choices[i]
+		btn.custom_minimum_size = Vector2(223, 53)
+		btn.add_theme_font_override("font", option_font)
+		btn.add_theme_font_size_override("font_size", 31)
+		btn.pressed.connect(_on_option_pressed.bind(i))
+		option_container.add_child(btn)
 
 func _on_option_pressed(index: int) -> void:
 	hide()

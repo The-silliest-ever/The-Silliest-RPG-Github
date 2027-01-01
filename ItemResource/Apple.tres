@@ -14,4 +14,5 @@ heal_percentage = 5.0
 sell_value = 3
 is_consumable = true
 OtherInfo = "Heals %5 HP"
+name_color = Color(0.99972755, 0.21330604, 0.16023433, 1)
 metadata/_custom_type_script = "uid://bvktnf8pygrob"

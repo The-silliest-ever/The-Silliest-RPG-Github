@@ -2,7 +2,7 @@ extends Node
 
 #Signals
 signal inventory_updated
-signal item_picked_up(item: Item)
+signal item_picked_up(item: Item, amount: int)
 signal party_updated
 signal toggle_freecam
 
@@ -91,11 +91,12 @@ var reserve_party: Array[PartyMember] = [
 ]
 
 #item addition
-func add_item(new_item: Item) -> void:
-	inventory.append(new_item)
-	print("Picked up: " + new_item.Name)
+func add_item(new_item: Item, amount: int = 1) -> void:
+	for i in range(amount):
+		inventory.append(new_item)
+	print("Got: %d %s" %[amount, new_item.Name])
 	
 	inventory_updated.emit()
 	
 	# Broadcast what was picked up for itemGot
-	item_picked_up.emit(new_item)
+	item_picked_up.emit(new_item, amount)

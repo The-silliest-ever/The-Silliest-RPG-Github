@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://ucj3wrbgdrcx" path="res://scripts/button.gd" id="3_7fhqn"]
 [ext_resource type="Script" uid="uid://bfdbmts0k1u7l" path="res://scene/UI/freeTheCam.gd" id="4_7fhqn"]
 [ext_resource type="Script" uid="uid://bw3xsfdbl84wp" path="res://scripts/BringUpmenu.gd" id="4_hpx4q"]
+[ext_resource type="PackedScene" uid="uid://73qdodwnmw1h" path="res://scene/UI/itemGot.tscn" id="6_2lyf7"]
 
 [node name="WorldUi" type="Control" unique_id=1724329660]
 layout_mode = 3
@@ -77,6 +78,10 @@ theme = ExtResource("1_pj1ks")
 theme_override_font_sizes/font_size = 36
 text = "Bag"
 script = ExtResource("4_hpx4q")
+
+[node name="ItemGot" parent="UI/HUD" unique_id=1638199457 instance=ExtResource("6_2lyf7")]
+process_mode = 3
+layout_mode = 2
 
 [connection signal="pressed" from="UI/HUD/Exit button/Button" to="UI/HUD/Exit button/Button" method="_on_pressed"]
 [connection signal="pressed" from="UI/HUD/TopRight/Menu" to="UI/HUD/TopRight/Menu" method="_on_pressed"]

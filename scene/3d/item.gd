@@ -49,5 +49,5 @@ func _on_body_entered(body: Node3D) -> void:
 	# Adjust this check based on how your player node is named or grouped
 	if body.name == "Player" or body.is_in_group("Player"):
 		if item_resource:
-			GameData.add_item(item_resource) # Adds item to inventory and emits signals[cite: 5]
+			GameData.add_item(item_resource, 1) # Adds item to inventory and emits signals[cite: 5]
 			queue_free() # Removes the item from the world

@@ -21,6 +21,8 @@ extends Resource
 @export var StatMinus: Array[StatModifier] = []
 @export var StatusEffect: Array[StatusEffectData] = []
 
+@export var name_color: Color = Color.WHITE
+
 func use_item() -> void:
 	if not is_consumable:
 		return

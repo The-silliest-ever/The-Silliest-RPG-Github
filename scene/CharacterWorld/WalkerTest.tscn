@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://dag062e1p13cg"]
+
+[ext_resource type="PackedScene" uid="uid://f32sav3ouoaw" path="res://scene/CharacterWorld/Walker.glb" id="1_tbn1v"]
+[ext_resource type="Script" uid="uid://mc4c53dx4j83" path="res://scene/CharacterWorld/walkerTalker.gd" id="2_vwsk7"]
+[ext_resource type="Resource" uid="uid://cavijgehungru" path="res://ItemResource/Apple.tres" id="3_5pb5x"]
+[ext_resource type="FontFile" uid="uid://dd632eh0nfye8" path="res://fonts/PixelForge.otf" id="3_mjnli"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ble02"]
+radius = 1.219
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gnh0k"]
+size = Vector3(0.7, 1.3, 1)
+
+[node name="Walker" unique_id=2124913285 instance=ExtResource("1_tbn1v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.8497545, 0, 0, 0)
+script = ExtResource("2_vwsk7")
+gift_item = ExtResource("3_5pb5x")
+
+[node name="InteractArea" type="Area3D" parent="." index="2" unique_id=86505020]
+collision_mask = 4
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractArea" index="0" unique_id=2009432184]
+shape = SubResource("SphereShape3D_ble02")
+debug_color = Color(3.2247603e-06, 0.6448479, 0.2789055, 0.41960785)
+
+[node name="HitBox" type="StaticBody3D" parent="." index="3" unique_id=2100350936]
+collision_layer = 3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitBox" index="0" unique_id=28305392]
+shape = SubResource("BoxShape3D_gnh0k")
+
+[node name="EtoInt" type="Label3D" parent="." index="4" unique_id=1705821602]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2917295, 0)
+visible = false
+billboard = 1
+text = "E to interact btw"
+font = ExtResource("3_mjnli")
+
+[connection signal="body_entered" from="InteractArea" to="." method="_on_body_entered"]
+[connection signal="body_exited" from="InteractArea" to="." method="_on_body_exited"]

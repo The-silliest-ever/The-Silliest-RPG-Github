@@ -4,17 +4,18 @@
 [ext_resource type="Script" uid="uid://07bar1v5wnwu" path="res://scripts/ItemNotif.gd" id="1_wpvti"]
 
 [node name="ItemGot" type="Control" unique_id=1638199457]
-process_mode = 3
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_wpvti")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=862801192]
 process_mode = 3
+layer = 101
 
 [node name="HUD" type="MarginContainer" parent="CanvasLayer" unique_id=1701151475]
 process_mode = 3
@@ -23,6 +24,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme = ExtResource("1_cqe5e")
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_top = 20
@@ -35,3 +37,4 @@ process_mode = 3
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 8
+mouse_filter = 2
