@@ -174,7 +174,7 @@ func _get_evasion_message(
 	if _roll_miss(attack):
 		return "%s attack missed!" %attacker_name
 	if _roll_dodge(base_dodge, defender_statuses):
-		return "% dodged the attack!" %defender_name 
+		return "%s dodged the attack!" %defender_name 
 	return ""
 
 # ------------------------------------------------------------------ player
